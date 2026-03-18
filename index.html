@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soul Return — 本来の自分に戻る</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=Cinzel:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --void: #010008;
+    --deep: #03000f;
+    --nebula: #06021a;
+    --gold: #d4a832;
+    --gold-light: #f0cc6a;
+    --gold-pale: #fdf0c0;
+    --silver: #c8d4e8;
+    --violet: #1a0a3a;
+    --cosmic: #0d0520;
+    --text: #f5f0e8;
+    --text-soft: #d0c8b8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Noto Serif JP', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    box-shadow: 0 0 12px var(--gold), 0 0 24px rgba(201,168,76,0.3);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* Stars canvas */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* =================== HERO =================== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    padding: 0 24px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 40%, rgba(28,12,64,0.95) 0%, transparent 65%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, rgba(2,0,14,1) 0%, rgba(1,0,8,1) 100%);
+  }
+
+  .nebula-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    animation: orb-drift 12s ease-in-out infinite alternate;
+  }
+  .orb-1 {
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(60,20,120,0.5) 0%, rgba(10,4,30,0.3) 60%, transparent 100%);
+    top: -150px; left: -150px;
+    animation-delay: 0s;
+  }
+  .orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(180,120,20,0.18) 0%, rgba(60,20,100,0.15) 50%, transparent 100%);
+    bottom: -80px; right: -80px;
+    animation-delay: -6s;
+  }
+  .orb-3 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(10,40,120,0.2) 0%, transparent 70%);
+    top: 35%; left: 55%;
+    animation-delay: -3s;
+  }
+  /* Light/Dark duality orb */
+  .orb-4 {
+    width: 250px; height: 250px;
+    background: radial-gradient(circle, rgba(255,240,180,0.06) 0%, transparent 70%);
+    top: 20%; right: 15%;
+    animation-delay: -9s;
+    filter: blur(60px);
+  }
+
+  @keyframes orb-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(40px, -30px) scale(1.1); }
+  }
+
+  /* Sacred geometry */
+  .sacred-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.08);
+    animation: ring-rotate 40s linear infinite;
+  }
+  .ring-1 { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 60s; }
+  .ring-2 { width: 700px; height: 700px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 90s; animation-direction: reverse; border-color: rgba(201,168,76,0.05); }
+  .ring-3 { width: 900px; height: 900px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-duration: 120s; border-color: rgba(168,180,200,0.04); }
+
+  @keyframes ring-rotate {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to { transform: translate(-50%,-50%) rotate(360deg); }
+  }
+
+  /* Vertical line */
+  .axis-line {
+    position: absolute;
+    width: 1px;
+    height: 120px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    top: 0;
+    left: 50%;
+    opacity: 0.4;
+    animation: axis-pulse 3s ease-in-out infinite;
+  }
+  .axis-line-bottom {
+    top: auto;
+    bottom: 0;
+  }
+
+  @keyframes axis-pulse {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.6; }
+  }
+
+  /* Hero content */
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    opacity: 0;
+    animation: fade-up 1.2s ease forwards 0.5s;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--gold-pale);
+    opacity: 0;
+    animation: fade-up 1.4s ease forwards 0.8s;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+    text-shadow: 0 0 60px rgba(201,168,76,0.2);
+  }
+
+  .hero-title-ja {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(13px, 2vw, 18px);
+    font-weight: 200;
+    letter-spacing: 8px;
+    color: var(--gold-light);
+    text-align: center;
+    opacity: 0;
+    animation: fade-up 1.4s ease forwards 1s;
+    margin-bottom: 60px;
+  }
+
+  .hero-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 0 auto 48px;
+    opacity: 0;
+    animation: fade-in 1s ease forwards 1.4s;
+  }
+
+  .hero-copy {
+    font-size: clamp(14px, 1.8vw, 17px);
+    font-weight: 300;
+    line-height: 2.2;
+    letter-spacing: 3px;
+    color: #d8d0c0;
+    text-align: center;
+    max-width: 500px;
+    opacity: 0;
+    animation: fade-up 1.4s ease forwards 1.6s;
+    margin-bottom: 80px;
+    text-shadow: 0 0 20px rgba(0,0,0,0.8);
+  }
+
+  .hero-copy em {
+    font-style: normal;
+    color: var(--gold-light);
+    text-shadow: 0 0 30px rgba(212,168,50,0.4);
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 48px;
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold-light);
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 4px;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fade-up 1.4s ease forwards 2s;
+    transition: all 0.4s ease;
+    cursor: none;
+  }
+
+  .hero-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+
+  .hero-cta:hover::before { transform: translateX(0); }
+  .hero-cta:hover { border-color: rgba(201,168,76,0.7); box-shadow: 0 0 30px rgba(201,168,76,0.1); }
+
+  .cta-arrow {
+    width: 20px;
+    height: 1px;
+    background: var(--gold);
+    position: relative;
+    transition: width 0.3s ease;
+  }
+  .cta-arrow::after {
+    content: '';
+    position: absolute;
+    right: 0; top: -3px;
+    width: 7px; height: 7px;
+    border-right: 1px solid var(--gold);
+    border-bottom: 1px solid var(--gold);
+    transform: rotate(-45deg);
+  }
+  .hero-cta:hover .cta-arrow { width: 32px; }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fade-in 1s ease forwards 2.5s;
+  }
+
+  .scroll-text {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: rgba(201,168,76,0.4);
+    font-family: 'Cinzel', serif;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.4), transparent);
+    animation: scroll-drop 2s ease-in-out infinite;
+  }
+
+  @keyframes scroll-drop {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  .message-section {
+    position: relative;
+    z-index: 1;
+    padding: 140px 24px;
+    max-width: 700px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, transparent 0%, rgba(1,0,8,0.6) 20%, rgba(1,0,8,0.6) 80%, transparent 100%);
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 40px;
+  }
+
+  .message-text {
+    font-size: clamp(22px, 3.5vw, 36px);
+    font-weight: 300;
+    line-height: 2;
+    letter-spacing: 2px;
+    color: #f0ece4;
+  }
+
+  .message-text .highlight {
+    color: var(--gold-light);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2em;
+    text-shadow: 0 0 40px rgba(212,168,50,0.3);
+  }
+
+  .message-sub {
+    margin-top: 48px;
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 2.4;
+    letter-spacing: 2px;
+    color: #c8c0b0;
+    border-left: 1px solid rgba(201,168,76,0.4);
+    padding-left: 28px;
+  }
+
+  /* =================== SERVICES =================== */
+  .services-section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 24px;
+  }
+
+  .services-header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .services-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold-pale);
+    margin-bottom: 16px;
+  }
+
+  .services-subtitle {
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: var(--text-soft);
+    font-weight: 200;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .service-card {
+    position: relative;
+    padding: 48px 40px;
+    background: rgba(4,1,18,0.85);
+    border: 1px solid rgba(201,168,76,0.1);
+    overflow: hidden;
+    transition: all 0.5s ease;
+    cursor: none;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.04) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .service-card:hover::before { opacity: 1; }
+  .service-card:hover { border-color: rgba(201,168,76,0.2); }
+
+  .service-num {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: rgba(201,168,76,0.4);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .service-name-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .service-name-ja {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--text-soft);
+    font-weight: 200;
+    margin-bottom: 24px;
+  }
+
+  .service-divider {
+    width: 30px;
+    height: 1px;
+    background: rgba(201,168,76,0.3);
+    margin-bottom: 24px;
+    transition: width 0.4s ease;
+  }
+
+  .service-card:hover .service-divider { width: 60px; }
+
+  .service-desc {
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 2;
+    letter-spacing: 1px;
+    color: #c8c0b0;
+  }
+
+  .service-tag {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 5px 14px;
+    border: 1px solid rgba(201,168,76,0.2);
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: rgba(201,168,76,0.5);
+    font-family: 'Cinzel', serif;
+  }
+
+  /* =================== QUOTE =================== */
+  .quote-section {
+    position: relative;
+    z-index: 1;
+    padding: 160px 24px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .quote-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 50%, rgba(20,8,50,0.7) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(1,0,8,0.4) 0%, rgba(4,1,18,0.9) 50%, rgba(1,0,8,0.4) 100%);
+  }
+
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 120px;
+    line-height: 0.5;
+    color: rgba(201,168,76,0.1);
+    font-style: italic;
+    display: block;
+    margin-bottom: 40px;
+  }
+
+  .quote-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(18px, 3vw, 28px);
+    font-weight: 300;
+    line-height: 2.2;
+    letter-spacing: 4px;
+    color: #fdf0c0;
+    max-width: 600px;
+    margin: 0 auto 40px;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 60px rgba(212,168,50,0.25);
+  }
+
+  .quote-author {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: rgba(201,168,76,0.4);
+    font-family: 'Cinzel', serif;
+  }
+
+  /* =================== ABOUT =================== */
+  .about-section {
+    position: relative;
+    z-index: 1;
+    padding: 120px 24px;
+    max-width: 800px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .about-section { grid-template-columns: 1fr; gap: 48px; }
+  }
+
+  .about-identity {
+    position: relative;
+  }
+
+  .about-glyph {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .glyph-outer {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: ring-rotate 20s linear infinite;
+  }
+
+  .glyph-inner {
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: ring-rotate 15s linear infinite reverse;
+    position: relative;
+  }
+
+  .glyph-core {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.3) 0%, transparent 70%);
+    box-shadow: 0 0 30px rgba(201,168,76,0.2);
+    animation: core-pulse 3s ease-in-out infinite;
+  }
+
+  @keyframes core-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(201,168,76,0.2); }
+    50% { transform: scale(1.2); box-shadow: 0 0 40px rgba(201,168,76,0.4); }
+  }
+
+  .about-text {}
+
+  .about-label {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 5px;
+    color: rgba(201,168,76,0.5);
+    margin-bottom: 20px;
+  }
+
+  .about-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold-pale);
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+
+  .about-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    font-weight: 200;
+    margin-bottom: 32px;
+  }
+
+  .about-desc {
+    font-size: 13px;
+    font-weight: 200;
+    line-height: 2.2;
+    letter-spacing: 1px;
+    color: var(--text-soft);
+  }
+
+  .about-entities {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .entity-tag {
+    padding: 4px 12px;
+    border: 1px solid rgba(201,168,76,0.15);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(201,168,76,0.5);
+  }
+
+  /* =================== FOOTER =================== */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 80px 24px 60px;
+    text-align: center;
+    border-top: 1px solid rgba(201,168,76,0.06);
+  }
+
+  .footer-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--gold-pale);
+    margin-bottom: 8px;
+  }
+
+  .footer-sub {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--text-soft);
+    font-weight: 200;
+    margin-bottom: 48px;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .footer-link {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: rgba(201,168,76,0.4);
+    text-decoration: none;
+    font-family: 'Cinzel', serif;
+    transition: color 0.3s;
+    cursor: none;
+  }
+
+  .footer-link:hover { color: var(--gold); }
+
+  .footer-copy {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.1);
+  }
+
+  /* Animations */
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="nebula-orb orb-1"></div>
+  <div class="nebula-orb orb-2"></div>
+  <div class="nebula-orb orb-3"></div>
+  <div class="nebula-orb orb-4"></div>
+  <div class="sacred-ring ring-1"></div>
+  <div class="sacred-ring ring-2"></div>
+  <div class="sacred-ring ring-3"></div>
+  <div class="axis-line"></div>
+  <div class="axis-line axis-line-bottom"></div>
+
+  <p class="hero-eyebrow">Soul Energy Healing</p>
+  <h1 class="hero-title">Soul Return</h1>
+  <p class="hero-title-ja">本来の自分に、戻る</p>
+  <div class="hero-divider"></div>
+  <p class="hero-copy">
+    あなたの魂は、ずっと知っていた。<br>
+    <em>幸せになることを、自分が自分に許す</em><br>
+    その瞬間のために。
+  </p>
+  <a href="#services" class="hero-cta">
+    旅を始める
+    <span class="cta-arrow"></span>
+  </a>
+
+  <div class="scroll-indicator">
+    <span class="scroll-text">SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===== MESSAGE ===== -->
+<section class="message-section">
+  <p class="section-label reveal">— MESSAGE</p>
+  <p class="message-text reveal">
+    あなたは<span class="highlight">忘れてしまった</span>だけ。<br>
+    本来の自分を。<br>
+    魂の軽やかさを。<br>
+    愛されていることを。
+  </p>
+  <p class="message-sub reveal">
+    重さは、あなたのものではない。<br>
+    自己否定も、自己犠牲も、<br>
+    「頑張らなければ価値がない」という思い込みも——<br>
+    すべて、手放すことができる。<br><br>
+    銀河の霊団・龍・鳳凰・天使・神仏とともに、<br>
+    ソウルコアからの変容が、今ここから始まる。
+  </p>
+</section>
+
+<!-- ===== SERVICES ===== -->
+<section id="services" class="services-section">
+  <div class="services-header reveal">
+    <h2 class="services-title">The Journey</h2>
+    <p class="services-subtitle">変容の五つの扉</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="service-num">01</span>
+      <div class="service-name-en">Video Healing</div>
+      <div class="service-name-ja">動画ヒーリング</div>
+      <div class="service-divider"></div>
+      <p class="service-desc">魂と心の深いところへ届く、根本的なエネルギー変化。旅先で集められた大地の力が、動画を通じてあなたに届く。</p>
+      <span class="service-tag">自動購入 · いつでも</span>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">02</span>
+      <div class="service-name-en">Personal Healing</div>
+      <div class="service-name-ja">個別遠隔ヒーリング</div>
+      <div class="service-divider"></div>
+      <p class="service-desc">あなただけのパーソナルな状況に、1対1で向き合う。言葉（合言葉）を通じて受け取るヒーリング方式。</p>
+      <span class="service-tag">Coconala · 個別対応</span>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">03</span>
+      <div class="service-name-en">Healing Salon</div>
+      <div class="service-name-ja">オンラインサロン</div>
+      <div class="service-divider"></div>
+      <p class="service-desc">グループの場が形成する特別なエネルギーフィールド。瞑想会・セミナー・お話会を通じ、自己変容を加速する流れに乗る。</p>
+      <span class="service-tag">Zoom · 継続参加</span>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">04</span>
+      <div class="service-name-en">Transformation</div>
+      <div class="service-name-ja">変容講座</div>
+      <div class="service-divider"></div>
+      <p class="service-desc">人生の根幹からエネルギーを転換する長期カリキュラム。ありたい自分へのロードマップとともに、現実を選び直す体験へ。</p>
+      <span class="service-tag">長期 · 本格変容</span>
+    </div>
+
+    <div class="service-card reveal">
+      <span class="service-num">05</span>
+      <div class="service-name-en">Soul Session</div>
+      <div class="service-name-ja">高額個人セッション</div>
+      <div class="service-divider"></div>
+      <p class="service-desc">次元神としてのエネルギーを直接受け取る。銀河意識・魂意識・神意識を地上に根付かせ、創造主として喜びと自由で地球を遊ぶ在り方へ。</p>
+      <span class="service-tag">天地統合 · 覚醒の最前線</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUOTE ===== -->
+<section class="quote-section">
+  <div class="quote-bg"></div>
+  <span class="quote-mark reveal">"</span>
+  <p class="quote-text reveal">
+    幸せになることを<br>
+    私が私に許したよ
+  </p>
+  <p class="quote-author reveal">— A Soul Returned</p>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="about-section">
+  <div class="about-identity reveal">
+    <div class="about-glyph">
+      <div class="glyph-outer">
+        <div class="glyph-inner">
+          <div class="glyph-core"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="about-text reveal">
+    <p class="about-label">— HEALER</p>
+    <h3 class="about-name">Takashi</h3>
+    <p class="about-title">Soul Energy Art Healer / Wandering Lightworker</p>
+    <p class="about-desc">
+      大地を旅しながら、場のエネルギーを収集・昇華し、ヒーリング動画として届ける。旅そのものが創造の行為。
+      <br><br>
+      銀河の霊団・龍・鳳凰・天使・神仏と共鳴し、ソウルコアから本来の自分への道を開く。
+    </p>
+    <div class="about-entities">
+      <span class="entity-tag">銀河霊団</span>
+      <span class="entity-tag">龍</span>
+      <span class="entity-tag">鳳凰</span>
+      <span class="entity-tag">天使</span>
+      <span class="entity-tag">神仏</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p class="footer-title">Soul Return</p>
+  <p class="footer-sub">本来の自分に、戻る</p>
+  <div class="footer-links">
+    <a href="#" class="footer-link">Instagram</a>
+    <a href="#" class="footer-link">YouTube</a>
+    <a href="#" class="footer-link">Coconala</a>
+    <a href="#" class="footer-link">動画ヒーリング</a>
+  </div>
+  <p class="footer-copy">© 2026 Takashi · Soul Energy Art Healer</p>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    ring.style.transform = 'translate(-50%,-50%) scale(1.5)';
+    ring.style.borderColor = 'rgba(201,168,76,0.6)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.borderColor = 'rgba(201,168,76,0.4)';
+  });
+});
+
+// Stars
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const stars = Array.from({length: 280}, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: Math.random() * 1.5 + 0.2,
+  o: Math.random() * 0.8 + 0.2,
+  speed: Math.random() * 0.0002 + 0.00005,
+  phase: Math.random() * Math.PI * 2,
+  warm: Math.random() > 0.6
+}));
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const o = s.o * (0.5 + 0.5 * Math.sin(t * s.speed * 1000 + s.phase));
+    if (s.warm) {
+      ctx.beginPath();
+      ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240,210,120,${o})`;
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r * 0.8, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,220,255,${o * 0.7})`;
+      ctx.fill();
+    }
+  });
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
